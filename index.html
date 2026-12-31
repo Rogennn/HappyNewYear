@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b1b">
+  <title>Answer a few questions</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", Arial, sans-serif;
+      --aqua-sky: #7bc4c4;
+      --aqua-light: #d7ffff;
+      --aqua-bright: #83f0e9;
+      --aqua-deep: #062b38;
+      --night: #03030c;
+      background: var(--night);
+      color: #f4ffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: radial-gradient(ellipse at bottom, #101b3d 0%, var(--night) 75%);
+    }
+
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: 0;
+      width: 65vw;
+      height: 55vh;
+      border-radius: 50%;
+      content: "";
+      filter: blur(80px);
+      opacity: .16;
+      pointer-events: none;
+      animation: aurora-drift 12s ease-in-out infinite alternate;
+    }
+
+    body::before {
+      top: -25vh;
+      left: -18vw;
+      background: radial-gradient(ellipse, #53e2d4, transparent 70%);
+    }
+
+    body::after {
+      right: -20vw;
+      bottom: -28vh;
+      background: radial-gradient(ellipse, #238da9, transparent 70%);
+      animation-delay: -6s;
+    }
+
+    #fireworks {
+      position: fixed;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: auto;
+    }
+
+    #fireworks[hidden] {
+      display: none;
+    }
+
+    main {
+      z-index: 2;
+      width: min(94vw, 900px);
+      max-height: 100vh;
+      padding: clamp(18px, 3vh, 32px) 20px;
+      text-align: center;
+      animation: appear .8s ease both;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: #9ce9e5;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--aqua-light);
+      font-size: clamp(2.8rem, 11vw, 6.4rem);
+      line-height: .96;
+      letter-spacing: -.055em;
+      text-shadow: 0 0 35px rgba(123, 196, 196, .36);
+    }
+
+    .subtitle {
+      margin: 20px 0 30px;
+      color: #c4e0e5;
+      font-size: clamp(1rem, 3vw, 1.2rem);
+    }
+
+    form {
+      width: min(100%, 760px);
+      margin: 0 auto;
+    }
+
+    button {
+      padding: 12px 22px;
+      border: 0;
+      border-radius: 999px;
+      color: var(--aqua-deep);
+      background: linear-gradient(135deg, #d7ffff, #7bc4c4 58%, #61aebd);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--aqua-light);
+      outline-offset: 3px;
+    }
+
+    #choice-screen {
+      display: block;
+      animation: reveal .8s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    #choice-screen[hidden] {
+      display: none;
+    }
+
+    #greeting-screen[hidden] {
+      display: none;
+    }
+
+    #question-intro[hidden] {
+      display: none;
+    }
+
+    #choice-screen h1 {
+      font-size: clamp(1.8rem, 5vh, 3.2rem);
+    }
+
+    #greeting-screen h1 {
+      font-size: clamp(3.5rem, 12vw, 7.5rem);
+      background: linear-gradient(100deg, #fff5b8 8%, #ffd166 28%, #ff8fab 48%, #bffff9 70%, #9ecbff 92%);
+      background-size: 220% auto;
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 20px rgba(255, 209, 102, .3));
+      animation: title-shimmer 4s linear infinite;
+    }
+
+    .greeting-name {
+      margin: 12px 0 0;
+      color: #d7ffff;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      text-shadow: 0 0 20px rgba(131, 240, 233, .3);
+    }
+
+    #greeting-screen .subtitle {
+      margin: 22px 0 30px;
+      font-size: clamp(1.35rem, 3.8vw, 1.8rem);
+    }
+
+    .profile-form {
+      width: min(100%, 560px);
+      margin: 24px auto 0;
+      text-align: center;
+    }
+
+    .welcome-card {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 46px);
+    }
+
+    .welcome-eyebrow {
+      margin-bottom: 16px;
+      letter-spacing: .2em;
+    }
+
+    #name-question.welcome-card {
+      margin-bottom: 0;
+    }
+
+    #name-question h2 {
+      margin-bottom: 12px;
+      font-size: clamp(2.2rem, 7vw, 3.6rem);
+      letter-spacing: -.04em;
+    }
+
+    .welcome-copy {
+      margin: 0 0 24px;
+      color: #c4e0e5;
+      font-size: 1.05rem;
+    }
+
+    .privacy-note {
+      margin: 12px 0 0;
+      color: #c4e0e5;
+      font-size: .85rem;
+      line-height: 1.45;
+    }
+
+    .form-error {
+      margin: 12px 0 0;
+      color: #ffb4c0;
+      font-weight: 700;
+    }
+
+    #greeting-screen {
+      width: min(100%, 860px);
+      animation: reveal .8s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    #question-intro {
+      width: min(100%, 860px);
+      animation: reveal .8s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    #question-intro h1 {
+      font-size: clamp(2.5rem, 7vw, 5rem);
+    }
+
+    .form-question {
+      margin: 0 0 18px;
+    }
+
+    .form-question.hidden {
+      display: none;
+    }
+
+    .form-question h2 {
+      margin: 0 0 9px;
+      color: #d7ffff;
+      font-size: clamp(2rem, 5.5vh, 3.2rem);
+      line-height: 1.15;
+    }
+
+    .profile-form input[type="text"],
+    .profile-form input[type="number"] {
+      width: 100%;
+      height: 60px;
+      padding: 14px 16px;
+      border: 1px solid rgba(154, 239, 230, .35);
+      border-radius: 12px;
+      outline: 0;
+      color: #f4ffff;
+      background: rgba(105, 197, 197, .09);
+      font-size: clamp(1.1rem, 2.5vh, 1.35rem);
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .status-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .status-option span {
+      display: block;
+      padding: 14px 8px;
+      border: 1px solid rgba(154, 239, 230, .25);
+      border-radius: 12px;
+      background: rgba(105, 197, 197, .09);
+      text-align: center;
+      font-size: clamp(.95rem, 2.2vh, 1.2rem);
+      cursor: pointer;
+      transition: transform .18s ease, font-size .18s ease, opacity .18s ease;
+    }
+
+    .status-option:not(.single-status) {
+      min-height: 54px;
+      overflow: visible;
+    }
+
+    .status-option.single-status {
+      grid-column: 1 / -1;
+    }
+
+    .status-option.single-status span {
+      min-height: 92px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      font-size: clamp(1.8rem, 4.5vh, 2.6rem);
+      font-weight: 800;
+    }
+
+    .status-option.shrinking span {
+      transform: scale(.82);
+      opacity: .6;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .choice-button {
+      min-height: 100px;
+      font-size: clamp(1.35rem, 3.5vh, 2rem);
+      transition: transform .2s ease, opacity .2s ease, font-size .2s ease;
+    }
+
+    .coffee-temperature-button {
+      min-height: 100px;
+      font-size: clamp(1.25rem, 3.2vh, 1.8rem);
+    }
+
+    .social-button {
+      min-height: 58px;
+      padding: 10px 14px;
+      font-size: clamp(1rem, 2.2vh, 1.2rem);
+      transition: transform .2s ease, opacity .2s ease;
+    }
+
+    #angry-button {
+      transform: scale(var(--angry-scale, 1));
+    }
+
+    #not-angry-button {
+      transform: scale(var(--not-angry-scale, 1));
+    }
+
+    #me-button {
+      transform: scale(var(--me-scale, 1));
+    }
+
+    #coffee-button {
+      transform: scale(var(--coffee-scale, 1));
+    }
+
+    .status-option input:checked + span {
+      border-color: #a9f6ec;
+      background: rgba(131, 240, 233, .18);
+    }
+
+    .status-option input:focus-visible + span {
+      outline: 2px solid #d7ffff;
+      outline-offset: 2px;
+    }
+
+    #submit-profile {
+      display: block;
+      min-width: 180px;
+      margin: 4px auto 0;
+      font-size: 1.1rem;
+    }
+
+    .restaurant-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(10px, 2vh, 18px);
+      margin: clamp(14px, 2vh, 22px) 0 0;
+    }
+
+    .restaurant-option {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .restaurant-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .restaurant-card {
+      height: 100%;
+      overflow: hidden;
+      border: 2px solid transparent;
+      border-radius: 22px;
+      background: rgba(105, 197, 197, .09);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .18);
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .restaurant-card img {
+      display: block;
+      width: 100%;
+      height: clamp(110px, 28vh, 250px);
+      object-fit: contain;
+      background: #061521;
+    }
+
+    .restaurant-card strong {
+      display: block;
+      min-height: 52px;
+      padding: 14px 10px;
+      color: #efffff;
+      font-size: clamp(.9rem, 2vw, 1.08rem);
+    }
+
+    .restaurant-option input:checked + .restaurant-card {
+      border-color: #a9f6ec;
+      box-shadow: 0 0 28px rgba(131, 240, 233, .28);
+      transform: translateY(-6px);
+    }
+
+    .restaurant-option input:focus-visible + .restaurant-card {
+      outline: 3px solid #d7ffff;
+      outline-offset: 4px;
+    }
+
+    #submit-choice {
+      min-width: 180px;
+    }
+
+    #thank-you {
+      display: none;
+    }
+
+    #thank-you.visible {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .final-stage.hidden {
+      display: none;
+    }
+
+    .final-stage.visible {
+      animation: reveal .8s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    #thank-you.visible {
+      display: block;
+      animation: reveal .8s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .floating-year {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      left: 50%;
+      color: #bffff9;
+      font-size: clamp(8rem, 27vw, 20rem);
+      font-weight: 900;
+      line-height: .8;
+      letter-spacing: -.09em;
+      opacity: .14;
+      pointer-events: none;
+      text-shadow: 0 0 60px rgba(131, 240, 233, .35);
+      animation: year-float 4s ease-in-out infinite;
+      white-space: nowrap;
+    }
+
+    #thank-you .eyebrow {
+      margin-bottom: 20px;
+      text-transform: none;
+      letter-spacing: .02em;
+      font-size: clamp(1.35rem, 3.2vw, 2rem);
+      font-weight: 800;
+    }
+
+    #thank-you .subtitle {
+      margin-top: 24px;
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      font-weight: 700;
+      text-shadow: 0 0 20px rgba(131, 240, 233, .3);
+    }
+
+    #thank-you.visible h1 {
+      animation: title-shimmer 4s linear infinite, reveal .8s ease both;
+      background: linear-gradient(100deg, #efffff 8%, #8ce2df 32%, #e0ffff 52%, #73c2ce 72%, #efffff 92%);
+      background-size: 220% auto;
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #new-year-stage.visible .subtitle {
+      animation: reveal 1s .25s ease both, celebration-pulse 2.8s 1s ease-in-out infinite;
+    }
+
+    #thank-you.visible #new-year-stage h1 {
+      background: linear-gradient(100deg, #fff5b8 8%, #ffd166 28%, #ff8fab 48%, #bffff9 70%, #9ecbff 92%);
+      background-size: 220% auto;
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(255, 143, 171, .32));
+    }
+
+    #new-year-stage #choice-summary {
+      margin: 18px 0 0;
+      color: #ffd166;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      text-shadow: 0 0 22px rgba(255, 209, 102, .55);
+    }
+
+    #new-year-stage #choice-summary + .subtitle {
+      max-width: 760px;
+      margin: 18px auto 0;
+      color: #d7c8ff;
+      font-size: clamp(1.25rem, 3vw, 2rem);
+      line-height: 1.45;
+      text-shadow: 0 0 20px rgba(197, 181, 255, .4);
+    }
+
+    #admin-panel {
+      display: none;
+      width: min(100%, 760px);
+      margin: 28px auto 0;
+      padding: 18px;
+      border: 1px solid rgba(154, 239, 230, .25);
+      border-radius: 18px;
+      background: rgba(6, 21, 33, .82);
+      text-align: left;
+    }
+
+    #admin-panel.visible {
+      display: block;
+    }
+
+    #response-list {
+      margin: 12px 0;
+      padding-left: 20px;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: scale(.88) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: .35; transform: scale(.72) rotate(-12deg); }
+      50% { opacity: 1; transform: scale(1.16) rotate(12deg); }
+    }
+
+    @keyframes title-shimmer {
+      to { background-position: 220% center; }
+    }
+
+    @keyframes aurora-drift {
+      from { transform: translate3d(-2vw, 2vh, 0) scale(.92) rotate(-8deg); }
+      to { transform: translate3d(5vw, -3vh, 0) scale(1.12) rotate(10deg); }
+    }
+
+    @keyframes year-float {
+      0%, 100% { transform: translate(-50%, -50%); }
+      50% { transform: translate(-50%, calc(-50% - 18px)); }
+    }
+
+    @keyframes celebration-pulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(131, 240, 233, .25)); }
+      50% { filter: drop-shadow(0 0 24px rgba(131, 240, 233, .7)); }
+    }
+
+    @media (max-width: 420px) {
+      main { width: 96vw; padding-inline: 8px; }
+      button { padding-inline: 17px; }
+      .profile-form { margin-top: 14px; }
+      .form-question { margin-bottom: 12px; }
+      .status-grid { gap: 6px; }
+      .status-option span { min-height: 54px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="effects.css">
+</head>
+<body>
+  <canvas id="fireworks" aria-hidden="true"></canvas>
+  <div id="motion-effects" aria-hidden="true"></div>
+  <main>
+    <section id="choice-screen" aria-live="polite">
+      <form id="profile-form" class="profile-form">
+        <div class="form-question" id="name-question">
+          <div class="welcome-card">
+            <p class="eyebrow welcome-eyebrow">A little surprise awaits</p>
+            <h2 id="name-question-title">Enter your name</h2>
+            <p class="welcome-copy" id="welcome-copy">I have something special to share with you.</p>
+            <input id="full-name" name="fullName" type="text" maxlength="80" autocomplete="name" placeholder="Your name" aria-label="Enter your name" required>
+            <button id="next-name" type="button" style="display:block;margin:18px auto 0;min-width:150px">Continue</button>
+          </div>
+        </div>
+
+        <div class="form-question hidden" id="age-question">
+          <h2>2. How old are you?</h2>
+          <input id="age" name="age" type="number" min="1" max="120" required>
+          <button id="next-age" type="button" style="display:block;margin:14px auto 0;min-width:150px">Next</button>
+        </div>
+
+        <div class="form-question hidden" id="status-question">
+          <h2>3. Relationship status</h2>
+          <div class="status-grid">
+            <label class="status-option single-status">
+              <input type="radio" name="status" value="Single" required>
+              <span>Single</span>
+            </label>
+            <label class="status-option">
+              <input type="radio" name="status" value="In a relationship">
+              <span>In a relationship</span>
+            </label>
+            <label class="status-option">
+              <input type="radio" name="status" value="Married">
+              <span>Married</span>
+            </label>
+            <label class="status-option">
+              <input type="radio" name="status" value="It's complicated">
+              <span>It's complicated</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-question hidden" id="coffee-question">
+          <h2>4. Coffee or me?</h2>
+          <div class="choice-grid">
+            <button class="choice-button" id="coffee-button" type="button" data-choice="Coffee">Coffee</button>
+            <button class="choice-button" id="me-button" type="button" data-choice="Me">Me</button>
+          </div>
+        </div>
+
+        <div class="form-question hidden" id="temperature-question" role="group" aria-label="Choose iced coffee or hot coffee like me">
+          <h2>5. Which do you prefer?</h2>
+          <div class="choice-grid">
+            <button class="coffee-temperature-button" type="button" data-temperature="Iced coffee">Iced coffee</button>
+            <button class="coffee-temperature-button" type="button" data-temperature="Hot coffee like me">Hot coffee like me</button>
+          </div>
+        </div>
+
+        <div class="form-question hidden" id="flavor-question">
+          <h2>6. What flavor would you like?</h2>
+          <input id="flavor-answer" type="text" maxlength="100" placeholder="Type your favorite flavor" required>
+          <button id="next-flavor" type="button" style="display:block;margin:14px auto 0;min-width:150px">Next</button>
+        </div>
+
+        <div class="form-question hidden" id="social-question">
+          <h2>7. Di ba magagalit si Mama, Papa, at Bunso o mga kapitbahay kung i-add kita sa Facebook o Instagram?</h2>
+          <div class="choice-grid">
+            <button class="social-button" id="angry-button" type="button">Magagalit</button>
+            <button class="social-button" id="not-angry-button" type="button">Hindi magagalit</button>
+          </div>
+        </div>
+
+        <div class="form-question hidden" id="account-question">
+          <h2>8. What is your Facebook or Instagram account?</h2>
+          <input id="social-account" type="text" maxlength="120" placeholder="Username or profile link" required>
+          <p class="privacy-note">Your answers will be shared with the site owner and stored through Netlify.</p>
+          <button id="submit-account" type="button" style="display:block;margin:14px auto 0;min-width:150px">Submit</button>
+          <p id="submit-error" class="form-error" role="alert" hidden></p>
+        </div>
+
+      </form>
+    </section>
+
+    <section id="greeting-screen" class="welcome-card" aria-live="polite" hidden>
+      <p class="eyebrow welcome-eyebrow">A fresh start awaits</p>
+      <h1>Happy New Year!</h1>
+      <p class="greeting-name" id="personalized-greeting"></p>
+      <p class="subtitle">&ldquo;Another chance to rewrite your story.&rdquo;</p>
+      <button id="ask-question" type="button">Click me to continue</button>
+    </section>
+
+    <section id="question-intro" class="welcome-card" aria-live="polite" hidden>
+      <p class="eyebrow welcome-eyebrow">Before we begin</p>
+      <h1>Can I ask you something?</h1>
+    </section>
+
+    <section id="thank-you" aria-live="polite">
+      <div id="thanks-stage" class="final-stage">
+        <p class="eyebrow">Thank you for answering!</p>
+      </div>
+      <div id="new-year-stage" class="final-stage hidden">
+        <span class="floating-year" aria-hidden="true">2027</span>
+        <h1>Happy New Year!</h1>
+        <p class="subtitle" id="choice-summary"></p>
+        <p class="subtitle">&ldquo;May this year bring new hope, endless opportunities, and reasons to keep going.&rdquo;</p>
+      </div>
+    </section>
+
+    <section id="admin-panel" aria-live="polite">
+      <h2>Saved responses</h2>
+      <ul id="response-list"></ul>
+      <button id="clear-responses" type="button">Clear responses</button>
+    </section>
+  </main>
+  <form name="survey-responses" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="survey-responses">
+    <input name="bot-field">
+    <input name="fullName">
+    <input name="age">
+    <input name="status">
+    <input name="choice">
+    <input name="coffeeTemperature">
+    <input name="flavor">
+    <input name="socialAnswer">
+    <input name="socialAccount">
+    <input name="date">
+  </form>
+  <script>
+    const profileForm = document.getElementById("profile-form");
+    const choiceScreen = document.getElementById("choice-screen");
+    const greetingScreen = document.getElementById("greeting-screen");
+    const personalizedGreeting = document.getElementById("personalized-greeting");
+    const askQuestion = document.getElementById("ask-question");
+    const questionIntro = document.getElementById("question-intro");
+    const thankYou = document.getElementById("thank-you");
+    const thanksStage = document.getElementById("thanks-stage");
+    const newYearStage = document.getElementById("new-year-stage");
+    const choiceSummary = document.getElementById("choice-summary");
+    const adminPanel = document.getElementById("admin-panel");
+    const responseList = document.getElementById("response-list");
+    const clearResponses = document.getElementById("clear-responses");
+    const nameQuestion = document.getElementById("name-question");
+    const ageQuestion = document.getElementById("age-question");
+    const statusQuestion = document.getElementById("status-question");
+    const coffeeQuestion = document.getElementById("coffee-question");
+    const temperatureQuestion = document.getElementById("temperature-question");
+    const flavorQuestion = document.getElementById("flavor-question");
+    const socialQuestion = document.getElementById("social-question");
+    const accountQuestion = document.getElementById("account-question");
+    const coffeeButton = document.getElementById("coffee-button");
+    const meButton = document.getElementById("me-button");
+    const angryButton = document.getElementById("angry-button");
+    const notAngryButton = document.getElementById("not-angry-button");
+    const nameQuestionTitle = document.getElementById("name-question-title");
+    const welcomeCopy = document.getElementById("welcome-copy");
+    const submitAccount = document.getElementById("submit-account");
+    const submitError = document.getElementById("submit-error");
+    let coffeeClicks = 0;
+    let selectedCoffeeTemperature = "";
+    let angryClicks = 0;
+    let selectedSocialAnswer = "";
+    let surveyStarted = false;
+    const nextName = document.getElementById("next-name");
+    const nextAge = document.getElementById("next-age");
+    nextName.addEventListener("click", () => {
+      const fullName = document.getElementById("full-name").value.trim();
+      if (!fullName) {
+        document.getElementById("full-name").focus();
+        return;
+      }
+      if (surveyStarted) {
+        nameQuestion.classList.add("hidden");
+        ageQuestion.classList.remove("hidden");
+        document.getElementById("age").focus();
+        return;
+      }
+      personalizedGreeting.textContent = `Ma'am ${fullName}!`;
+      nameQuestion.classList.add("hidden");
+      choiceScreen.hidden = true;
+      greetingScreen.hidden = false;
+      launchCelebration();
+      askQuestion.focus();
+    });
+
+    askQuestion.addEventListener("click", () => {
+      stopFireworks();
+      greetingScreen.hidden = true;
+      questionIntro.hidden = false;
+      window.setTimeout(startSurvey, 3000);
+    });
+
+    function startSurvey() {
+      stopFireworks();
+      questionIntro.hidden = true;
+      choiceScreen.hidden = false;
+      nameQuestion.classList.remove("hidden");
+      nameQuestionTitle.textContent = "1. May I know your full name?";
+      welcomeCopy.hidden = true;
+      nextName.textContent = "Next";
+      surveyStarted = true;
+      document.getElementById("full-name").focus();
+    }
+
+    document.getElementById("full-name").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        nextName.click();
+      }
+    });
+
+    nextAge.addEventListener("click", () => {
+      const age = document.getElementById("age").value;
+      if (!age || Number(age) < 1 || Number(age) > 120) {
+        document.getElementById("age").focus();
+        return;
+      }
+      ageQuestion.classList.add("hidden");
+      statusQuestion.classList.remove("hidden");
+    });
+
+    document.getElementById("age").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        nextAge.click();
+      }
+    });
+
+    statusQuestion.querySelectorAll('input[name="status"]').forEach((radio) => {
+      const label = radio.closest(".status-option");
+      if (radio.value !== "Single") {
+        label.addEventListener("click", (event) => {
+          event.preventDefault();
+          const currentScale = Number(label.dataset.scale || "1");
+          const nextScale = Math.max(.28, currentScale - .18);
+          label.dataset.scale = String(nextScale);
+          label.querySelector("span").style.transform = `scale(${nextScale})`;
+          label.querySelector("span").style.opacity = String(Math.max(.25, nextScale));
+          radio.checked = false;
+        });
+      } else {
+        radio.addEventListener("change", () => {
+          statusQuestion.classList.add("hidden");
+          coffeeQuestion.classList.remove("hidden");
+        });
+      }
+    });
+
+    coffeeButton.addEventListener("click", () => {
+      coffeeClicks++;
+      const coffeeScale = Math.max(.18, Math.pow(.72, coffeeClicks));
+      const meScale = Math.min(1.9, 1 + coffeeClicks * .18);
+      coffeeButton.style.setProperty("--coffee-scale", coffeeScale);
+      coffeeButton.style.opacity = String(Math.max(.35, coffeeScale));
+      meButton.style.setProperty("--me-scale", meScale);
+    });
+
+    meButton.addEventListener("click", () => {
+      coffeeQuestion.classList.add("hidden");
+      temperatureQuestion.classList.remove("hidden");
+    });
+
+    temperatureQuestion.querySelectorAll("[data-temperature]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedCoffeeTemperature = button.dataset.temperature;
+        temperatureQuestion.classList.add("hidden");
+        flavorQuestion.classList.remove("hidden");
+        document.getElementById("flavor-answer").focus();
+      });
+    });
+
+    document.getElementById("next-flavor").addEventListener("click", () => {
+      const flavor = document.getElementById("flavor-answer").value.trim();
+      if (!flavor) {
+        document.getElementById("flavor-answer").focus();
+        return;
+      }
+      flavorQuestion.classList.add("hidden");
+      socialQuestion.classList.remove("hidden");
+    });
+
+    document.getElementById("flavor-answer").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        document.getElementById("next-flavor").click();
+      }
+    });
+
+    angryButton.addEventListener("click", () => {
+      angryClicks++;
+      const angryScale = Math.max(.18, Math.pow(.72, angryClicks));
+      const notAngryScale = Math.min(1.9, 1 + angryClicks * .18);
+      angryButton.style.setProperty("--angry-scale", angryScale);
+      angryButton.style.opacity = String(Math.max(.35, angryScale));
+      notAngryButton.style.setProperty("--not-angry-scale", notAngryScale);
+    });
+
+    notAngryButton.addEventListener("click", () => {
+      selectedSocialAnswer = "Hindi magagalit";
+      socialQuestion.classList.add("hidden");
+      accountQuestion.classList.remove("hidden");
+      document.getElementById("social-account").focus();
+    });
+
+    submitAccount.addEventListener("click", () => {
+      finishSurvey();
+    });
+
+    document.getElementById("social-account").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        finishSurvey();
+      }
+    });
+
+    async function finishSurvey() {
+        const fullName = document.getElementById("full-name").value.trim();
+        const age = document.getElementById("age").value;
+        const status = profileForm.querySelector('input[name="status"]:checked');
+        const flavor = document.getElementById("flavor-answer").value.trim();
+        const socialAccount = document.getElementById("social-account").value.trim();
+        if (!fullName || !age || !status || !flavor || !selectedCoffeeTemperature || !selectedSocialAnswer || !socialAccount) {
+          document.getElementById("social-account").focus();
+          return;
+        }
+        if (submitAccount.disabled) {
+          return;
+        }
+
+        const response = {
+          fullName,
+          age,
+          status: status.value,
+          choice: meButton.dataset.choice,
+          coffeeTemperature: selectedCoffeeTemperature,
+          flavor,
+          socialAnswer: selectedSocialAnswer,
+          socialAccount,
+          date: new Date().toLocaleString()
+        };
+        const submission = new URLSearchParams({
+          "form-name": "survey-responses",
+          "bot-field": "",
+          fullName,
+          age,
+          status: status.value,
+          choice: meButton.dataset.choice || "",
+          coffeeTemperature: selectedCoffeeTemperature,
+          flavor,
+          socialAnswer: selectedSocialAnswer,
+          socialAccount,
+          date: response.date
+        });
+
+        submitError.hidden = true;
+        submitAccount.disabled = true;
+        const isLocalPreview = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+        if (!isLocalPreview) {
+          try {
+            const submissionUrl = window.location.pathname || "/";
+            const controller = new AbortController();
+            const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+            const result = await fetch(submissionUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: submission.toString(),
+              signal: controller.signal
+            });
+            window.clearTimeout(timeoutId);
+            if (!result.ok) {
+              throw new Error(`Netlify Forms returned ${result.status}.`);
+            }
+          } catch (error) {
+            console.error("Unable to submit survey response to Netlify Forms.", error);
+          }
+        }
+
+        try {
+          const responses = getResponses();
+          responses.push(response);
+          localStorage.setItem("profileResponses", JSON.stringify(responses));
+        } catch (error) {
+          console.error("Netlify received the response, but the local copy could not be saved.", error);
+        }
+
+        choiceScreen.hidden = true;
+        choiceSummary.textContent = `Ma'am ${fullName}!`;
+        thankYou.classList.add("visible");
+        window.setTimeout(() => {
+          thanksStage.classList.add("hidden");
+          newYearStage.classList.remove("hidden");
+          newYearStage.classList.add("visible");
+          launchCelebration();
+        }, 2200);
+    }
+    function getResponses() {
+      try {
+        return JSON.parse(localStorage.getItem("profileResponses") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function renderResponses() {
+      const responses = getResponses();
+      responseList.innerHTML = "";
+      if (responses.length === 0) {
+        const item = document.createElement("li");
+        item.textContent = "No responses yet.";
+        responseList.appendChild(item);
+        return;
+      }
+
+      responses.forEach((response) => {
+        const item = document.createElement("li");
+        const choiceText = response.choice ? ` — ${response.choice}` : "";
+        const temperatureText = response.coffeeTemperature ? ` — ${response.coffeeTemperature}` : "";
+        const flavorText = response.flavor ? ` — Flavor: ${response.flavor}` : "";
+        const socialText = response.socialAnswer ? ` — Facebook/Instagram: ${response.socialAnswer}` : "";
+        const accountText = response.socialAccount ? ` — Account: ${response.socialAccount}` : "";
+        item.textContent = `${response.fullName} — ${response.age} — ${response.status}${choiceText}${temperatureText}${flavorText}${socialText}${accountText} (${response.date})`;
+        responseList.appendChild(item);
+      });
+    }
+
+    clearResponses.addEventListener("click", () => {
+      localStorage.removeItem("profileResponses");
+      renderResponses();
+    });
+
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      adminPanel.classList.add("visible");
+      renderResponses();
+    }
+
+    const canvas = document.getElementById("fireworks");
+    const context = canvas.getContext("2d");
+    const particles = [];
+    const rockets = [];
+    const stars = [];
+    const fireworkColors = ["#ff004c", "#00eaff", "#ffcc00", "#ff00ff", "#00ff88", "#ffffff", "#ff8800", "#9d4edd"];
+    let width = 0;
+    let height = 0;
+    let lastLaunch = 0;
+    let fireworksRunning = true;
+    let animationFrameId = 0;
+
+    function resizeCanvas() {
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * pixelRatio;
+      canvas.height = height * pixelRatio;
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      stars.length = 0;
+      for (let i = 0; i < 150; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: .5 + Math.random() * 1.5,
+          alpha: .2 + Math.random() * .8,
+          direction: Math.random() < .5 ? -1 : 1,
+          twinkleSpeed: .005 + Math.random() * .025
+        });
+      }
+    }
+
+    function burst(x, y) {
+      const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+      const count = 110;
+      const ring = Math.random() < .3;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - .5) * .08;
+        const speed = ring ? 5.5 : 2 + Math.random() * 5;
+        particles.push({
+          x, y,
+          previousX: x,
+          previousY: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 60 + Math.random() * 45,
+          size: 1 + Math.random() * 2.2,
+          color
+        });
+      }
+    }
+
+    function launchRocket(targetX, targetY) {
+      rockets.push({
+        x: targetX + (Math.random() - .5) * 55,
+        y: height + 12,
+        targetY,
+        vx: (Math.random() - .5) * 1.3,
+        vy: -(6 + Math.random() * 2),
+        color: fireworkColors[Math.floor(Math.random() * fireworkColors.length)]
+      });
+    }
+
+    function animate(time) {
+      if (!fireworksRunning) {
+        return;
+      }
+      context.fillStyle = "rgba(3, 3, 12, .2)";
+      context.fillRect(0, 0, width, height);
+      for (const star of stars) {
+        star.alpha += star.direction * star.twinkleSpeed;
+        if (star.alpha >= 1 || star.alpha <= .2) {
+          star.direction *= -1;
+        }
+        context.globalAlpha = star.alpha;
+        context.fillStyle = "#ffffff";
+        context.fillRect(star.x, star.y, star.size, star.size);
+      }
+      context.globalAlpha = 1;
+      context.shadowBlur = 0;
+
+      if ((!greetingScreen.hidden || newYearStage.classList.contains("visible")) && time - lastLaunch > 450) {
+        launchRocket(width * (.12 + Math.random() * .76), height * (.12 + Math.random() * .4));
+        lastLaunch = time;
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const rocket = rockets[i];
+        rocket.x += rocket.vx;
+        rocket.y += rocket.vy;
+        rocket.vy += .045;
+        context.beginPath();
+        context.moveTo(rocket.x, rocket.y + 10);
+        context.lineTo(rocket.x - rocket.vx * 2, rocket.y - rocket.vy * 2);
+        context.strokeStyle = rocket.color;
+        context.lineWidth = 2;
+        context.shadowBlur = 12;
+        context.shadowColor = rocket.color;
+        context.stroke();
+        context.shadowBlur = 0;
+
+        if (rocket.y <= rocket.targetY || rocket.vy >= -.8) {
+          burst(rocket.x, rocket.y);
+          rockets.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const particle = particles[i];
+        particle.previousX = particle.x;
+        particle.previousY = particle.y;
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.vy += .035;
+        particle.vx *= .99;
+        particle.vy *= .99;
+        particle.life--;
+
+        if (particle.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        context.globalAlpha = Math.min(1, particle.life / 24);
+        context.fillStyle = particle.color;
+        context.shadowBlur = 12;
+        context.shadowColor = particle.color;
+        context.beginPath();
+        context.moveTo(particle.previousX, particle.previousY);
+        context.lineTo(particle.x, particle.y);
+        context.lineWidth = particle.size;
+        context.strokeStyle = particle.color;
+        context.stroke();
+        context.beginPath();
+        context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.globalAlpha = 1;
+      context.shadowBlur = 0;
+      animationFrameId = requestAnimationFrame(animate);
+    }
+
+    function stopFireworks() {
+      fireworksRunning = false;
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+      particles.length = 0;
+      rockets.length = 0;
+      context.clearRect(0, 0, width, height);
+      canvas.hidden = true;
+    }
+
+    function launchCelebration() {
+      if (!fireworksRunning) {
+        fireworksRunning = true;
+        canvas.hidden = false;
+        resizeCanvas();
+        animationFrameId = requestAnimationFrame(animate);
+      }
+      for (let i = 0; i < 8; i++) {
+        const targetX = width * (.12 + Math.random() * .76);
+        const targetY = height * (.12 + Math.random() * .4);
+        window.setTimeout(() => launchRocket(targetX, targetY), i * 300);
+      }
+    }
+
+    window.addEventListener("pointerdown", (event) => {
+      if (!greetingScreen.hidden || newYearStage.classList.contains("visible")) {
+        launchRocket(event.clientX, event.clientY);
+      }
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    requestAnimationFrame(animate);
+  </script>
+  <script src="effects.js"></script>
+</body>
+</html>
